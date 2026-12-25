@@ -608,6 +608,44 @@ Submitted By (الاسم في الفورم) = Submitted By (name on the form)
 أقسام التطبيق = App sections
 طباعة أو إرسال الملف = Print or send the file
 {} ({#}) = {} ({})
+حصر المواد = Material take-off
+الإنتاجية = Productivity
+قائمة الحصر = Take-off list
+قائمة الحصر ({#}) = Take-off list ({})
+اختر العمل واكتب المقاسات، وتظهر كميات المواد المطلوبة. = Choose the work and enter the dimensions. The material quantities appear.
+بالمقاسات = By dimensions
+بالكمية = By quantity
+المكان (اختياري) = Location (optional)
+مثال: الدور الأول، منطقة B = e.g. L01, Zone B
+أضف لقائمة الحصر = Add to take-off list
+حفظ التعديل = Save change
+المعدلات والهدر = Rates and waste
+إرجاع الأرقام الأصلية = Restore original figures
+رجعت الأرقام الأصلية = Original figures restored
+الكمية الصافية: = Net quantity:
+الكميات أعلاه تشمل الهدر. = The quantities above include waste.
+اكتب المقاسات وتظهر المواد هنا. = Enter the dimensions and the materials appear here.
+اكتب الكمية وتظهر المواد هنا. = Enter the quantity and the materials appear here.
+اكتب المقاسات أولاً = Enter the dimensions first
+اكتب الكمية أولاً = Enter the quantity first
+أُضيف لقائمة الحصر = Added to the take-off list
+قائمتي = My list
+كل الفريق = Whole team
+القائمة فارغة. اختر عملاً، اكتب المقاسات، ثم اضغط أضف لقائمة الحصر. = The list is empty. Choose a work item, enter the dimensions, then tap Add to take-off list.
+ابدأ الحصر = Start take-off
+طباعة PDF = Print PDF
+مجموع المواد = Total materials
+البنود = Items
+تعديل = Edit
+أضف بنداً آخر = Add another item
+رحلة = trips
+كيس = bags
+لوح = sheets
+قطعة = pcs
+سيخ = bars
+رول = rolls
+لتر = L
+حمولة = loads
 زيادة {} = Add {}
 إنقاص {} = Remove {}
 عدد {} = Number of {}`;
@@ -628,6 +666,8 @@ Submitted By (الاسم في الفورم) = Submitted By (name on the form)
     for (const L of [ELEMS, POUR_TYPES]) for (const x of L) add(x[1], x[2]);
     for (const L of [WORKS, MEN, MACH]) for (const x of Object.values(L)) add(x[0], x[1]);
     for (const x of POS) add(x.ar, x.en);
+    for (const x of Object.values(MATS)) { add(x[1], x[2]); for (const f of x[6]()) add(f[1], f[2]); }
+    for (const L of [MT, F_, S_]) for (const x of Object.values(L)) add(x[0], x[1]);
   }
   function find(s) {
     if (!AR.test(s)) return s; if (D.has(s)) return D.get(s); if (names.has(s)) return names.get(s);
