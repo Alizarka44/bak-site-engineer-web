@@ -11,10 +11,16 @@ const Sync = {
     window.ME = this.acc?.id; this.out.clear();
     const [K, L] = await Promise.all([Store._r('docs', 'getAllKeys'), Store._r('docs', 'getAll')]);
     K.forEach((k, i) => { if (k.startsWith('_out/')) this.out.set(k.slice(5), L[i]); if (k === '_seq/main') this.seq = L[i]; });
+    if (this.on && !this.acc.rs) this.resend();
   },
   async all() {                                // عند الربط: كل ما على الجهاز يُرسل
     for (const c of COLLS) if (this.shares(c)) for (const [id, v] of Store.data[c]) if (!v._o || v._o === ME) this.send(c + '/' + id, v.u || Date.now());
     for (const id of await Store._r('photos', 'getAllKeys')) this.send('_ph/' + id, 1);
+  },
+  resend() {                                   // نسختا أندرويد 2.2.0 و2.3.0 خرجتا بدون عنوان الفريق: ما سُجل فيهما يُرسل مرة واحدة، والأحدث يبقى
+    let own = ''; for (const c of COLLS) if (this.shares(c)) for (const [id, v] of Store.data[c]) if (this.acc.boss || !v._o || v._o === ME) { this.send(c + '/' + id, v.u || 1); own += JSON.stringify(v.photos || v.dwgs ? v : ''); }
+    Store._r('photos', 'getAllKeys').then(K => { for (const id of K) if (own.includes(id) && !this.out.has('_ph/' + id)) this.send('_ph/' + id, 1); }).catch(() => {});
+    this.seq = 0; Acc.set(ME, { rs: 1 });
   },
   async call(body, f, o = {}) {
     const r = await fetch(API + (f ? '?f=' + f : ''), { method: 'POST', body: body && JSON.stringify(body), ...o, headers: { ...(f ? {} : { 'content-type': 'application/json' }), ...(this.acc?.token ? { 'x-site': this.acc.token } : {}) } });

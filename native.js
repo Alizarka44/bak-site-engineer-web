@@ -53,7 +53,8 @@ const GATE = {
     if (++tries >= 5) { tries = 0; a.wait = Date.now() + 60000; Acc.set(a.id, { wait: a.wait }); }
     $('#g-pin').value = ''; toast('الرمز غير صحيح');
   },
-  import() { pickBackup(); }
+  import() { pickBackup(); },
+  async ota() { toast('جارٍ البحث عن تحديث…'); const r = await Ota.check(); if (r === 'ready') { flush(); await settle(); return Ota.apply(); } toast({ same: 'عندك أحدث نسخة', off: 'لا يوجد اتصال الآن. حاول لاحقاً.', bad: 'لم يفتح التحديث الأخير بشكل سليم. ننتظر النسخة التالية.' }[r]); }
 };
 async function pinOf(pin) { const salt = uid(); return { salt, hash: await Acc.hash(pin, salt), code: String(crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000) }; }
 const showCode = c => $('#app').insertAdjacentHTML('afterbegin', `<div class="warn">رمز الاسترجاع: <b><bdi dir="ltr">${c}</bdi></b>. اكتبه عندك، وتجده أيضاً في الإعدادات.</div>`);
@@ -79,7 +80,7 @@ VIEWS.setup = () => {
     <label>${a?.hash ? 'تغيير رمز الدخول' : 'قفل هذا الجوال (4 أرقام، اختياري)'}<input id="n-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
     <div class="two">${nb('setpin', 'حفظ الرمز', 'ok', 'l s')}${a?.hash ? nb('nopin', 'إلغاء الرمز', '', 'l s') : ''}</div>
     ${nb('switch', 'تبديل المهندس', 'back', 'l')}</section>
-    <section class="sec"><h2>النسخة الاحتياطية</h2><p class="note">${last ? 'آخر نسخة: ' + last + '.' : 'لم تُحفظ نسخة بعد.'} البيانات على هذا الجوال فقط، فاحفظ نسخة كل أسبوع أو أرسلها لمدير المشروع.</p>${nb('backup', 'حفظ نسخة وإرسالها', 'pdf')}${nb('import', 'فتح ملف نسخة احتياطية', 'rep', 'l')}</section>` + setup0() + (APPV ? `<p class="note">النسخة ${esc(APPV)}</p>` : '');
+    <section class="sec"><h2>النسخة الاحتياطية</h2><p class="note">${last ? 'آخر نسخة: ' + last + '.' : 'لم تُحفظ نسخة بعد.'} البيانات على هذا الجوال فقط، فاحفظ نسخة كل أسبوع أو أرسلها لمدير المشروع.</p>${nb('backup', 'حفظ نسخة وإرسالها', 'pdf')}${nb('import', 'فتح ملف نسخة احتياطية', 'rep', 'l')}</section>` + setup0() + (APPV ? `<p class="note">النسخة ${esc(APPV)}</p>${typeof Ota !== 'undefined' && Ota.on() ? nb('ota', 'البحث عن تحديث', '', 'l s') : ''}` : '');
 };
 const NACT = {
   async setpin() { const p = latin($('#n-pin').value); if (!/^\d{4}$/.test(p)) return toast('الرمز 4 أرقام'); Acc.set(Acc.cur.id, await pinOf(p)); render(); toast('حُفظ الرمز'); },
