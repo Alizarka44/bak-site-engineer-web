@@ -18,7 +18,7 @@ const APPV = window.APP_VERSION || '';
 
 /* ---- الدخول ---- */
 const gate = (title, html) => {
-  $('#top').innerHTML = `<div><div class="ic">${ic('hat')}</div><div><b>${esc(title)}</b><small>تطبيق مهندس الموقع</small></div></div>`;
+  $('#top').innerHTML = `<div><div class="ic">${ic('hat')}</div><div><b>${esc(title)}</b><small>تطبيق مهندس الموقع</small></div>${Lang.btn(true)}</div>`;
   $('#nav').hidden = true; $('#app').innerHTML = html; scrollTo(0, 0);
 };
 const nb = (a, t, i, c = '', v = '') => `<button class="btn ${c}" data-n="1" data-na="${a}" data-v="${esc(v)}">${i ? ic(i) : ''}${t}</button>`;
@@ -124,7 +124,7 @@ async function saveNative(blob, filename) {
   let kept = false;
   try { await F.mkdir({ path: 'BAK Site', directory: 'DOCUMENTS', recursive: true }).catch(() => {}); await F.deleteFile({ path: 'BAK Site/' + filename, directory: 'DOCUMENTS' }).catch(() => {}); await F.copy({ from: path, directory: 'CACHE', to: 'BAK Site/' + filename, toDirectory: 'DOCUMENTS' }); kept = true; } catch (e) { console.warn('documents', e?.message); }
   const { uri } = await F.getUri({ path, directory: 'CACHE' });
-  try { await P.Share.share({ title: filename, files: [uri], dialogTitle: 'طباعة أو إرسال الملف' }); } catch (e) { if (!/cancel/i.test(e?.message || '')) { if (!kept) throw e; } }
+  try { await P.Share.share({ title: filename, files: [uri], dialogTitle: Lang.T('طباعة أو إرسال الملف') }); } catch (e) { if (!/cancel/i.test(e?.message || '')) { if (!kept) throw e; } }
   if (kept) setTimeout(() => toast('الملف محفوظ في Documents / BAK Site'), 300);
   return true;
 }

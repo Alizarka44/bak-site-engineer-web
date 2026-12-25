@@ -49,9 +49,9 @@ render = function () {
   if (!VIEWS[V]) V = 'home';
   document.body.dataset.v = pages ? 'pages' : V;
   const s = setup(), sub = V === 'home' ? [s.project, fmt(today(), { day: 'numeric', month: 'long' })].filter(Boolean).join('، ') : V === 'pour' ? fmt(E.date) : V === 'help' && hKind ? RKIND(hKind) : V === 'calc' ? RKIND(rateGet(C.id).kind) : s.project;
-  $('#top').innerHTML = `<div>${pages ? `<button class="ic" data-a="unpreview" aria-label="رجوع">${ic('back')}</button>` : UP[V] ? `<button class="ic" data-a="go" data-v="${up()}" aria-label="رجوع">${ic('back')}</button>` : ''}<h1>${pages ? 'الملف جاهز' : TITLES[V]}<small>${esc(sub)}</small></h1><span id="sv"></span>${V === 'home' ? `${window.APP_VERSION ? `<span class="ver">نسخة <bdi>${esc(APP_VERSION)}</bdi></span>` : ''}<button class="ic" data-a="go" data-v="setup" aria-label="الإعدادات">${ic('set')}</button>` : ''}</div>`;
+  $('#top').innerHTML = `<div>${pages ? `<button class="ic" data-a="unpreview" aria-label="رجوع">${ic('back')}</button>` : UP[V] ? `<button class="ic" data-a="go" data-v="${up()}" aria-label="رجوع">${ic('back')}</button>` : ''}<h1>${pages ? 'الملف جاهز' : TITLES[V]}<small>${esc(sub)}</small></h1><span id="sv"></span>${V === 'home' ? `${window.APP_VERSION ? `<span class="ver">نسخة <bdi>${esc(APP_VERSION)}</bdi></span>` : ''}${Lang.btn()}<button class="ic" data-a="go" data-v="setup" aria-label="الإعدادات">${ic('set')}</button>` : ''}</div>`;
   $('#nav').hidden = false; $('#nav').innerHTML = NAV.map(([k, n, i]) => `<a href="#${k}" ${(NAVOF[V] || V) === k ? 'aria-current="page"' : ''}>${ic(i)}${n}</a>`).join('');
-  $('#app').innerHTML = pages ? `${isNative() ? btn('save', 'طباعة أو إرسال', 'send') : isIOS ? btn('share', 'طباعة أو إرسال', 'send') : `<div class="two">${btn('save', 'طباعة', 'print')}${btn('share', 'إرسال', 'send', 'g')}</div><p class="note">زر الطباعة ينزّل ملف PDF، افتحه واضغط طباعة.</p>`}${pages.map((p, i) => `<img class="pg" src="${p}" alt="صفحة ${i + 1}">`).join('')}` : VIEWS[V]();
+  $('#app').innerHTML = pages ? `${isNative() ? btn('save', 'طباعة أو إرسال', 'send') : isIOS ? btn('share', 'طباعة أو إرسال', 'send') : `<div class="two">${btn('save', 'طباعة', 'print')}${btn('share', 'إرسال', 'send', 'g')}</div><p class="note">زر الطباعة ينزّل ملف PDF، افتحه واضغط طباعة.</p>`}${pages.map((p, i) => `<img class="pg" src="${p}" alt="صفحة ${i + 1}">`).join('')}` : (V === 'setup' ? Lang.box() : '') + VIEWS[V]();
   fillPhotos();
 };
 Store.onchange = () => { if (!E && !pages && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) render(); };
@@ -69,7 +69,7 @@ planBox = function (p) {
 const autoLoc = (z, f) => [[f && (/^ال(أ|ث|ر|خ|س)/.test(f) && !/السطح|الأساسات/.test(f) ? 'الدور ' + f : f), z && 'منطقة ' + z].filter(Boolean).join('، '), [FLOOR_EN[f] || '', z && 'Zone ' + z].filter(Boolean).join(' ')];
 
 const askWeek = () => { const w = curWeek, P = poursOf(w); return { w, P, tot: P.reduce((a, p) => a + qMax(p), 0) }; };
-const dayName = d => fmt(d, { weekday: 'short' }).replace(/^ال(?!اثن)/, '');
+const dayName = d => Lang.en ? enDay(d, 'short') : fmt(d, { weekday: 'short' }).replace(/^ال(?!اثن)/, '');
 // في النسخة المشتركة يظهر اسم صاحب السجل، ويُنبه إذا أخذ مهندسان رقم الطلب نفسه
 const who = x => x._by && x._o !== window.ME ? `<small class="wh">${esc(x._by)}</small>` : '';
 const dupNo = w => Store.list('wir').some(x => x.id !== w.id && snOf('wir', x) === snOf('wir', w) && (x.rev || 0) === (w.rev || 0));
@@ -224,12 +224,12 @@ async function wrongSheet() {
   const X = Store.list('wrongs').sort((a, b) => (b.no || 0) - (a.no || 0)), P = [], W = 1240, H = 1754, s = setup(); let g, miss = 0;
   const font = (z, b) => { g.font = `${b ? 700 : 400} ${z}px "IBM Plex Sans Arabic", sans-serif`; }, wrap = (t, w) => { const o = []; let l = ''; for (const x of String(t).split(/\s+/)) { const n = l ? l + ' ' + x : x; if (l && g.measureText(n).width > w) { o.push(l); l = x; } else l = n; } return [...o, l]; };
   for (const [i, x] of X.entries()) {
-    if (i % 4 === 0) { const c = document.createElement('canvas'); c.width = W; c.height = H; P.push(c); g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#C8102E'; g.fillRect(0, 0, W, 150); g.direction = 'rtl'; g.textAlign = 'right'; g.fillStyle = '#fff'; font(54, 1); g.fillText('أخطاء ممنوعة، مطلوب تجنبها', W - 50, 82); font(26); g.fillText(s.project, W - 50, 126); }
+    if (i % 4 === 0) { const c = document.createElement('canvas'); c.width = W; c.height = H; P.push(c); g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#C8102E'; g.fillRect(0, 0, W, 150); g.direction = 'rtl'; g.textAlign = 'right'; g.fillStyle = '#fff'; font(54, 1); g.fillText(Lang.T('أخطاء ممنوعة، مطلوب تجنبها'), W - 50, 82); font(26); g.fillText(s.project, W - 50, 126); }
     const x0 = W - 50 - 560 - (i % 2) * 580, y0 = 180 + Math.floor(i % 4 / 2) * 775, im = x.photos?.[0] && await pic(await Store.photoUrl(x.photos[0]).catch(() => '')); if (x.photos?.[0] && !im) miss++;
     g.fillStyle = '#EEE6E7'; g.fillRect(x0, y0, 560, 440); if (im) { const k = Math.min(560 / im.naturalWidth, 440 / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; g.drawImage(im, x0 + 280 - w / 2, y0 + 220 - h / 2, w, h); }
-    g.strokeStyle = '#C8102E'; g.lineWidth = 6; g.strokeRect(x0, y0, 560, 745); g.fillStyle = '#C8102E'; g.fillRect(x0 + 380, y0, 180, 60); g.fillStyle = '#fff'; g.textAlign = 'center'; font(34, 1); g.fillText('ممنوع', x0 + 470, y0 + 42);
+    g.strokeStyle = '#C8102E'; g.lineWidth = 6; g.strokeRect(x0, y0, 560, 745); g.fillStyle = '#C8102E'; g.fillRect(x0 + 380, y0, 180, 60); g.fillStyle = '#fff'; g.textAlign = 'center'; font(34, 1); g.fillText(Lang.T('ممنوع'), x0 + 470, y0 + 42);
     g.textAlign = 'right'; g.fillStyle = '#221'; font(32, 1); let y = y0 + 490; for (const l of wrap(x.title, 510).slice(0, x.fix ? 3 : 5)) { g.fillText(ltr(l), x0 + 535, y); y += 44; }
-    if (x.fix) { g.fillStyle = '#0B7A3B'; font(27, 1); y += 6; for (const l of wrap('الصحيح: ' + x.fix, 510).slice(0, 3)) { g.fillText(ltr(l), x0 + 535, y); y += 38; } }
+    if (x.fix) { g.fillStyle = '#0B7A3B'; font(27, 1); y += 6; for (const l of wrap(Lang.T('الصحيح: ') + x.fix, 510).slice(0, 3)) { g.fillText(ltr(l), x0 + 535, y); y += 38; } }
   }
   return { end: () => P.map(c => c.toDataURL('image/jpeg', .88)), missing: miss };
 }
