@@ -60,7 +60,7 @@ function plan(p) {
   }
   const pl = { p, pumps, rate, q, H, n, rows, col, ts, post: [] };
   if (hasFin(p)) {                      // تكمل الفرمجة بعد الصب إن احتاجت المساحة وقتاً أطول
-    const te = pl.te = Math.max(H, ts + Math.ceil(trowel(pl).run * 2 - 1e-6) / 2), N = Math.ceil(te - H);
+    const te = pl.te = H + num(rateGet('tre').out), N = Math.ceil(te - H);
     for (let i = 0; i < N; i++) { const t = H + i, h = Math.min(1, te - t); pl.post.push({ s: n, i, n: N, t, h, loc: Z[Math.min(2, Math.floor((t + h / 2) / te * 3))], note: i === N - 1 ? S('Trowel end', 'نهاية الفرمجة') : S('Troweling', 'فرمجة') }); }
   }
   return pl;
@@ -83,15 +83,15 @@ const supplyRows = pl => {
 /* ---- عدد العمالة: محسوب من معدل الصب والمساحة، لا رقم ثابت ---- */
 const hasFin = p => ['slab', 'raft', 'ramp', 'blind'].includes(p.type);
 const isNight = p => dnOf(p) === DN.night;
-const trowel = ({ p, H }) => { const mh = num(p.area) * 2 / num(rateGet('trw').out), win = Math.max(12, H), m = Math.ceil(mh / win - 1e-6); return { mh, win, m, run: m ? mh / m : 0 }; };
+const trowel = ({ p, H, ts }) => { const mh = num(p.area) * 2 / num(rateGet('trw').out), win = H + num(rateGet('tre').out) - ts, m = Math.ceil(mh / win - 1e-6); return { mh, win, m }; };
 function crewOf(pl) {                    // عامل لكل مهمة فعلية حول المضخة
   const { p, pumps, rate, H, col } = pl, g = id => num(rateGet(id).out), up = x => Math.ceil(x - 1e-6), L = {}, why = [], add = (k, n, en, ar) => { L[k] = n; why.push([k, en, ar]); };
-  // لكل مضخة: عاملان للّي وعاملان لكل هزاز. عمال الوصلات مع المواسير فقط، وعامل بنزين واحد لكل مضختين
+  // لكل مضخة: عاملان للّي وعامل لكل هزاز. عامل الوصلات مع المواسير فقط، وعامل بنزين واحد لكل مضختين
   const one = rate / pumps, vo = g(col ? 'vbC' : 'vbS'), v = Math.min(g('vbX'), Math.max(g('vbN'), up(one / vo))), hose = g('hlH') * pumps, vm = g('hlV'), vib = v * vm * pumps, pipe = pipesOf(p) ? g('hlP') * pumps : 0, fuel = up(g('hlF') * pumps / 2), lab = hose + vib + pipe + fuel, A = num(p.area), tw = g('trw');
   add('labor', lab, `Labor: ${hose} hose + ${vib} vibrators${pipe ? ` + ${pipe} pipe connections` : ''} + ${fuel} fuel = ${lab}`, `العمال: ${hose} للّي و${vib} للهزازات${pipe ? ` و${pipe} لتركيب الوصلات` : ''} و${fuel} للبنزين، والإجمالي ${lab}`);
   add('vib', v * pumps, `Vibrators: ${v} per pump${pumps > 1 ? ` x ${pumps} = ${v * pumps}` : ''}`, `الهزازات: ${v} لكل مضخة`);
   L.mason = col || hasFin(p) && A && A <= 300 ? 0 : up(pumps / 2); if (['slab', 'ramp', 'beam'].includes(p.type)) { const n = Math.max(A && A <= 300 ? 1 : 2, up(A / g('fwC') - .1)); add('carp', n, `Carpenters: ${n} checking under the formwork during the pour`, `النجارون: ${n} لتشييك أسفل الشدة أثناء الصب`); } else L.carp = Math.max(1, Math.round(pumps * 1.25)); L.safe = pumps > 2 ? [pumps, up(pumps * 1.5)] : 0; L.mep = ['slab', 'raft', 'beam'].includes(p.type) ? 1 : 0; L.drv = pumps > 2 ? 1 : 0; L.elec = isNight(p) || H > 8 ? 1 : 0;
-  if (!hasFin(p)) L.fin = 0; else if (!A) L.fin = null; else { const { mh, win, m } = trowel(pl); add('fin', m * 2, `Troweling: ${nf(A)} m² x 2 passes / ${nf(tw)} m²/h = ${nf(mh)} machine-hours over ${nf(win)} h = ${m} machine(s) x 2 men = ${m * 2}`, `الفرمجة: هليكوبتر عدد ${m}، عاملان لكل واحدة`); }
+  if (!hasFin(p)) L.fin = 0; else if (!A) L.fin = null; else { const { mh, win, m } = trowel(pl); const men = Math.max(2, m); add('fin', men, `Troweling: ${nf(A)} m² x 2 passes / ${nf(tw)} m²/h = ${nf(mh)} machine-hours over ${nf(win)} h = ${m} machine(s), ${men} men`, `الفرمجة: هليكوبتر عدد ${m}، والعمال ${men}`); }
   L.fore = Math.max(1, up((lab + L.mason + L.carp + (L.fin || 0)) / 19));
   return { ...L, why };
 }
@@ -287,7 +287,7 @@ function planBox(p) {
     <div>${pl.rows.map(r => `<div class="pr" style="background:${SHIFTC[r.s % 3]}"><bdi>${clock(p, r.t)} – ${clock(p, r.t + r.h)}</bdi><span>${r.loc[1]}</span><b>${nf(r.cum)} م³</b></div>`).join('')}${pl.post.map(r => `<div class="pr" style="background:#E3EFE3"><bdi>${clock(p, r.t)} – ${clock(p, r.t + r.h)}</bdi><span>${r.loc[1]}</span><b>فرمجة</b></div>`).join('')}</div>
     <h2>توريد الخرسانة</h2><p class="note"><b>${lr(qTxt(supply(pl).lo, supply(pl).hi))} رحلة خلاطة</b> بسعة ${nf(supply(pl).cap)} م³، والفاصل ${nf(supply(pl).gap)} دقيقة بين كل خلاطة والتي بعدها.</p>
     ${[...Array(pl.n).keys()].map(s => `<h2>بوزشنات الوردية ${s + 1}</h2><div class="pos">${POS.filter(x => !(x.slab && !hasFin(p))).map(x => `<label>${x.ar}<input id="f-staff-${s}-${x.k}" data-m="staff.${s}.${x.k}" inputmode="numeric" value="${esc(p.staff?.[s]?.[x.k] ?? '')}" placeholder="${staff({ ...pl, crew: null, p: { ...p, staff: {} } }, s, x) ?? 'المساحة؟'}"></label>`).join('')}</div>`).join('')}
-    <h2>كيف حُسبت العمالة</h2>${[headOf(pl), ...basis(pl)].map(([en, ar]) => `<p class="note"><b>${esc(ar)}</b><br><bdi dir="ltr">${esc(en)}</bdi></p>`).join('')}${hasFin(p) && !num(p.area) ? '<p class="warn">اكتب مساحة الصبة ليُحسب فريق الفرمجة.</p>' : ''}<p class="note">عمال الوصلات يضافون فقط إذا اخترت مواسير. اكتب رقماً لتغيير أي عدد.</p>${btn('go', 'تعديل معدلات عمالة الصب', 'rate', 'l s', 'rates')}`;
+    <h2>كيف حُسبت العمالة</h2>${[headOf(pl), ...basis(pl)].map(([en, ar]) => `<p class="note"><b>${esc(ar)}</b><br><bdi dir="ltr">${esc(en)}</bdi></p>`).join('')}${hasFin(p) && !num(p.area) ? '<p class="warn">اكتب مساحة الصبة ليُحسب فريق الفرمجة.</p>' : ''}<p class="note">عامل الوصلات يضاف فقط إذا اخترت مواسير. اكتب رقماً لتغيير أي عدد.</p>${btn('go', 'تعديل معدلات عمالة الصب', 'rate', 'l s', 'rates')}`;
 }
 function plansOf(w) { const P = poursOf(w), bad = P.filter(p => missing(p).length); if (bad.length) setTimeout(() => toast(`لم تخرج خطة ${bad.length} صبة لنقص الكمية أو المضخة`), 100); return P.filter(p => !missing(p).length); }
 async function saveFile(blob, filename) {

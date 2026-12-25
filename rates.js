@@ -104,8 +104,8 @@ puS|pump|مضخة، لبشة ورامب وقواعد|Pump rate, raft, ramp & foo
 puC|pump|مضخة، أعمدة وجدران|Pump rate, columns & walls|م³/ساعة|15|||C|لا يوجد رقم للأعمدة والجدران في الملفات.
 trk|pump|سعة الخلاطة|Truck mixer capacity|م³ لكل رحلة|10|||M|من جدول التوريد الذي أرسله مدير المشروع في 25-12-2026.
 hlH|crew|عمال اللي|Hose labor|عامل لكل مضخة|2|||M|
-hlV|crew|عمال الهزاز|Vibrator labor|عامل لكل هزاز|2|||M|
-hlP|crew|عمال تركيب الوصلات|Pipe connection labor|عامل لكل مضخة|3|||M|يُحسبون فقط عند استعمال المواسير.
+hlV|crew|عمال الهزاز|Vibrator labor|عامل لكل هزاز|1|||C|خُفض من 2 في 25-12-2026.
+hlP|crew|عمال تركيب الوصلات|Pipe connection labor|عامل لكل مضخة|1|||C|يُحسب فقط عند استعمال المواسير، ويساعده عاملا اللي. خُفض من 3 في 25-12-2026.
 hlF|crew|عامل البنزين|Fuel labor|عامل لكل مضختين|1|||M|
 vbN|crew|أقل عدد هزازات|Minimum vibrators|هزاز لكل مضخة|2|||M|
 vbX|crew|أكبر عدد هزازات|Maximum vibrators|هزاز لكل مضخة|3|||M|
@@ -113,6 +113,7 @@ vbS|crew|إنتاج الهزاز، بلاطات ولبشة|Vibrator output, slab
 vbC|crew|إنتاج الهزاز، أعمدة وجدران|Vibrator output, columns & walls|م³/ساعة لكل هزاز|8|||A|المدى في المرجع 2 إلى 8 لرأس 30 إلى 65 مم.
 fwC|crew|نجار تشييك أسفل الشدة|Carpenter checking under formwork|م² لكل نجار|1000|||C|لا يقل عن نجارين، ونجار واحد حتى 300 م².
 trs|crew|بداية الفرمجة|Troweling start|% من مدة الصب|30|||M|من مدير المشروع في 25-12-2026. تُقرّب لأول ساعة.
+tre|crew|نهاية الفرمجة بعد الصب|Troweling end after pour|ساعة|2|||C|مدير المشروع طلب مدة أقصر في 25-12-2026.
 trw|crew|إنتاج الهليكوبتر|Power trowel output|م²/ساعة لكل ماكينة|185|||I|المدى في المرجع 185 إلى 250 لكل مرور في ظروف مثالية، وأخذت الأقل. الحساب على مرورين.
 `.trim().split('\n').map(l => { const [id, kind, ar, en, unit, out, crew, eq, src, note] = l.split('|'), o = s => Object.fromEntries((s || '').split(' ').filter(Boolean).map(x => { const [, k, n] = x.match(/^([a-z]+)(.+)$/); return [k, +n]; })); return { id, kind, ar, en, unit, out: +out, crew: o(crew), eq: o(eq), src, note, base: true }; });
 const RMAP = new Map(RATES.map(r => [r.id, r]));
