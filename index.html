@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تطبيق مهندس الموقع</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#5E1224">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مهندس الموقع">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="native.css">
+</head>
+<body>
+<header id="top"></header>
+<main id="app"><p class="msg">جارٍ فتح بيانات الموقع…</p></main>
+<nav id="nav" aria-label="أقسام التطبيق"></nav>
+<div id="toast" role="status" hidden></div>
+<input id="pick" type="file" accept="image/*" multiple hidden>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="pdf.js"></script>
+<script src="app.js"></script>
+<script src="pour.js"></script>
+<script src="rates.js"></script>
+<script src="forms.js"></script>
+<script src="depts.js"></script>
+<script src="simple.js"></script>
+<script>window.APP_VERSION = '2.0.1';</script>
+<script src="native.js"></script>
+<script src="pwa.js"></script>
+<script>acctGate(start);</script>
+</body>
+</html>
