@@ -88,9 +88,9 @@ if (API) {
   setInterval(() => { if (!document.hidden) Sync.run(); }, 60000);
 
   /* ---- الدخول برمز المهندس ---- */
-  const codeBox = `<label>رمزك من مدير المشروع<input id="g-code" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX"></label>`;
+  const codeBox = `<label>رمز الدخول الذي أرسله لك المدير (8 أحرف وأرقام، وليس الاسم)<input id="g-code" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX"></label>`;
   const login = async () => {
-    const code = $('#g-code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length !== 8) { $('#g-code').focus(); toast('الرمز 8 أحرف وأرقام'); return null; }
+    const code = $('#g-code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length !== 8) { $('#g-code').focus(); toast('هذا ليس رمز دخول. الرمز من 8 أحرف وأرقام، وليس اسم المهندس.'); return null; }
     let j; try { j = await (await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ a: 'login', code }) })).json(); } catch { toast('أول دخول يحتاج إنترنت. تأكد من الاتصال.'); return null; }
     if (!j.token) { toast(j.err === 'wait' ? 'محاولات كثيرة. انتظر ربع ساعة ثم حاول.' : j.err === 'code' ? 'الرمز غير صحيح أو أوقفه المدير' : 'تعذر الدخول الآن. حاول بعد قليل.'); return null; } return j;
   };
@@ -108,7 +108,7 @@ if (API) {
     const copy = COLLS.flatMap(c => [...D[c]].map(([id, v]) => [c, id, v])); Acc.save([...Acc.all(), { id: j.id, name: j.name, boss: j.boss, token: j.token, dept: 'pour' }]); localStorage.account = j.id;
     Store.data = Object.fromEntries(COLLS.map(c => [c, new Map()])); Store.ready = false; Store._url.clear(); Sync.seq = 0; Store.dbName = Acc.db(j.id); await Store.open();
     for (const [k, b] of P) await Store._r('photos', 'put', b, k); for (const [c, id, v] of copy) { const w = { ...v }; delete w._o; delete w._by; Store.data[c].set(id, w); await Store._r('docs', 'put', w, c + '/' + id); }
-    await Sync.all(); await Sync.run(); go('home'); toast('انتقل عملك إلى حساب الفريق');
+    await Sync.all(); await Sync.run(); go(j.boss ? 'team' : 'home'); toast('انتقل عملك إلى حساب الفريق');
   };
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'g-code') $('[data-na="make"],[data-na="link"]').click(); });
   const setup1 = VIEWS.setup;

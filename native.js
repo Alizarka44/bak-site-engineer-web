@@ -76,7 +76,7 @@ VIEWS.setup = () => {
   const a = Acc.cur, last = a?.saved ? fmt(a.saved, { day: 'numeric', month: 'long' }) : '';
   return `<section class="sec"><div class="hd"><h2>${esc(a?.name)}</h2></div>
     ${a?.hash ? `<p class="note">رمز الاسترجاع: <b><bdi dir="ltr">${a.code}</bdi></b></p>` : ''}
-    <label>${a?.hash ? 'تغيير رمز الدخول' : 'رمز دخول من 4 أرقام'}<input id="n-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+    <label>${a?.hash ? 'تغيير رمز الدخول' : 'قفل هذا الجوال (4 أرقام، اختياري)'}<input id="n-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
     <div class="two">${nb('setpin', 'حفظ الرمز', 'ok', 'l s')}${a?.hash ? nb('nopin', 'إلغاء الرمز', '', 'l s') : ''}</div>
     ${nb('switch', 'تبديل المهندس', 'back', 'l')}</section>
     <section class="sec"><h2>النسخة الاحتياطية</h2><p class="note">${last ? 'آخر نسخة: ' + last + '.' : 'لم تُحفظ نسخة بعد.'} البيانات على هذا الجوال فقط، فاحفظ نسخة كل أسبوع أو أرسلها لمدير المشروع.</p>${nb('backup', 'حفظ نسخة وإرسالها', 'pdf')}${nb('import', 'فتح ملف نسخة احتياطية', 'rep', 'l')}</section>` + setup0() + (APPV ? `<p class="note">النسخة ${esc(APPV)}</p>` : '');
