@@ -11,3 +11,6 @@ nav{padding-bottom:calc(6px + var(--sb))}
 #toast{bottom:calc(92px + var(--sb))}
 .ck i{margin:0}
 .warn+.hero{margin-top:0}
+.sy{display:block;width:100%;border:0;background:none;padding:8px;font:inherit;font-size:13px;color:#7a6468}.sy span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#C98A00;margin-inline-end:7px}.sy span[data-s=y]::before{background:#0B7A3B}
+.cod{font-size:34px;font-weight:700;letter-spacing:3px;text-align:center;margin:0}.cdb{border:2px solid #0B7A3B}
+.ro .sec:not(#plan) :is(button,input,textarea,select){pointer-events:none}.ro #app :is([data-a=del],.x){display:none}[data-v=team] main{max-width:820px}

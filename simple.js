@@ -70,8 +70,11 @@ const autoLoc = (z, f) => [[f && (/^ال(أ|ث|ر|خ|س)/.test(f) && !/السط�
 
 const askWeek = () => { const w = curWeek, P = poursOf(w); return { w, P, tot: P.reduce((a, p) => a + qMax(p), 0) }; };
 const dayName = d => fmt(d, { weekday: 'short' }).replace(/^ال(?!اثن)/, '');
+// في النسخة المشتركة يظهر اسم صاحب السجل، ويُنبه إذا أخذ مهندسان رقم الطلب نفسه
+const who = x => x._by && x._o !== window.ME ? `<small class="wh">${esc(x._by)}</small>` : '';
+const dupNo = w => Store.list('wir').some(x => x.id !== w.id && snOf('wir', x) === snOf('wir', w) && (x.rev || 0) === (w.rev || 0));
 const pCard = p => `<button class="pc ${isDay(p) ? 'dy' : 'nt'}" data-a="go" data-v="pour-${p.id}">
-  <span class="pi">${ic('p_' + p.type)}</span><span class="pb"><b>${esc(ptype(p)[1])}</b>${p.locAr || p.zone ? `<small>${esc(p.locAr || 'منطقة ' + p.zone)}</small>` : ''}</span><span class="pq"><b>${bigQ(p)}</b>م³</span>
+  <span class="pi">${ic('p_' + p.type)}</span><span class="pb"><b>${esc(ptype(p)[1])}</b>${p.locAr || p.zone ? `<small>${esc(p.locAr || 'منطقة ' + p.zone)}</small>` : ''}${who(p)}</span><span class="pq"><b>${bigQ(p)}</b>م³</span>
   <span class="pf"><i>${ic(isDay(p) ? 'sun' : 'moon')}${isDay(p) ? 'صباحي' : 'مسائي'} <bdi dir="ltr">${startOf(p)}</bdi></i>${p.grade ? `<i><bdi dir="ltr">${esc(p.grade)}</bdi></i>` : '<i class="no">النوع؟</i>'}${lens(p).length ? `<i>${ic('k_pump')}<bdi dir="ltr">${lens(p).join(' + ')} m</bdi></i>` : '<i class="no">المضخة؟</i>'}${pipesOf(p) ? `<i>${ic('k_mep')}مواسير</i>` : ''}</span></button>`;
 
 Object.assign(VIEWS, {
@@ -110,7 +113,7 @@ Object.assign(VIEWS, {
   inspections() {
     const W = Store.list('wir').sort((a, b) => snOf('wir', b) - snOf('wir', a) || (b.rev || 0) - (a.rev || 0));
     return `<section class="sec"><h2>طلب استلام جديد، اختر العمل</h2>${tiles('newwir', Object.entries(WIR_TYPES).map(([k, t]) => [k, k === 'mep' ? 'أعمال MEP' : t.n, kic(k)]), '')}</section>
-      ${W.length ? `<div class="hd"><h2>الطلبات السابقة</h2><span>${W.length}</span></div><div class="qb">${W.map(w => `<button class="qc ${WST[w.st][1]}" data-a="go" data-v="inspection-${w.id}">${kic(w.type)}<span><b>${esc(wirName(w))}</b><small>${esc(place(w))}</small><small><bdi>${esc(shortNo('wir', w))}</bdi>${w.date ? '، ' + fmt(w.date, { day: 'numeric', month: 'long' }) : ''}</small></span>${tag(WST, w.st)}</button>`).join('')}</div>` : ''}
+      ${W.length ? `<div class="hd"><h2>الطلبات السابقة</h2><span>${W.length}</span></div><div class="qb">${W.map(w => `<button class="qc ${WST[w.st][1]}" data-a="go" data-v="inspection-${w.id}">${kic(w.type)}<span><b>${esc(wirName(w))}</b><small>${esc(place(w))}</small><small><bdi>${esc(shortNo('wir', w))}</bdi>${w.date ? '، ' + fmt(w.date, { day: 'numeric', month: 'long' }) : ''}</small>${who(w)}${dupNo(w) ? '<small class="no">الرقم مكرر، غيّره</small>' : ''}</span>${tag(WST, w.st)}</button>`).join('')}</div>` : ''}
       <button class="x mu" data-a="go" data-v="rfis">${ic('rep')}طلبات المعلومات RFI</button>`;
   },
   inspection() {
@@ -145,7 +148,7 @@ Object.assign(VIEWS, {
   },
   wrongs() {
     const X = Store.list('wrongs').sort((a, b) => (b.no || 0) - (a.no || 0));
-    return `${btn('go', 'أضف خطأ ممنوع', 'plus', '', 'wrong-new')}${X.length ? `<div class="wg">${X.map(x => `<button class="wc" data-a="go" data-v="wrong-${x.id}">${x.photos?.[0] ? `<img data-ph="${esc(x.photos[0].a ? 'a:' + x.photos[0].a : 'l:' + x.photos[0].l)}" alt="">` : `<i>${ic('ban')}</i>`}<span class="wb1">${ic('ban')}ممنوع</span><b>${esc(x.title)}</b>${x.fix ? `<small>${ic('ok')}${esc(x.fix)}</small>` : ''}</button>`).join('')}</div>${btn('wrongpdf', 'طباعة اللوحة أو إرسالها', 'print', 'l')}` : `<div class="nx">${ic('ban')}<p>اللوحة فارغة. صوّر الخطأ المعيب الذي يتكرر واكتب ما هو، ليظهر هنا لكل الفريق.</p></div>`}`;
+    return `${btn('go', 'أضف خطأ ممنوع', 'plus', '', 'wrong-new')}${X.length ? `<div class="wg">${X.map(x => `<button class="wc" data-a="go" data-v="wrong-${x.id}">${x.photos?.[0] ? `<img data-ph="${esc(x.photos[0].a ? 'a:' + x.photos[0].a : 'l:' + x.photos[0].l)}" alt="">` : `<i>${ic('ban')}</i>`}<span class="wb1">${ic('ban')}ممنوع</span><b>${esc(x.title)}</b>${x.fix ? `<small>${ic('ok')}${esc(x.fix)}</small>` : ''}${who(x)}</button>`).join('')}</div>${btn('wrongpdf', 'طباعة اللوحة أو إرسالها', 'print', 'l')}` : `<div class="nx">${ic('ban')}<p>اللوحة فارغة. صوّر الخطأ المعيب الذي يتكرر واكتب ما هو، ليظهر هنا لكل الفريق.</p></div>`}`;
   },
   wrong() {
     const x = E;

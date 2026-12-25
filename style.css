@@ -139,3 +139,4 @@ button:not([aria-pressed=true]):hover{filter:brightness(.97)}
 [data-v=setup] main,[data-v=wrong] main,[data-v=rate] main,[data-v=rfi] main,[data-v=rfis] main{max-width:820px}
 }
 input[type=time],input[type=date]{direction:ltr;text-align:start}
+.wh{opacity:.85}.qc .no{color:#C8102E;font-weight:700}

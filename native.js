@@ -106,7 +106,7 @@ async function importFile(file) {
   const S = Object.create(Store); Object.assign(S, { data: Object.fromEntries(COLLS.map(c => [c, new Map()])), ready: false, dbName: Acc.db(d.id) }); await S.open();
   let n = 0;                             // الأحدث يبقى، فلا يمسح ملف قديم عملاً جديداً
   for (const [id, v] of Object.entries(d.photos || {})) await S._r('photos', 'put', await (await fetch('data:image/jpeg;base64,' + v)).arrayBuffer(), id);
-  for (const [k, v] of Object.entries(d.docs)) { const [c, id] = k.split('/'); if (!COLLS.includes(c)) continue; const old = S.data[c].get(id); if (!old || (v.u || 0) > (old.u || 0)) { await S._r('docs', 'put', v, k); n++; } }
+  for (const [k, v] of Object.entries(d.docs)) { const [c, id] = k.split('/'); if (!COLLS.includes(c)) continue; const old = S.data[c].get(id); if (!old || (v.u || 0) > (old.u || 0)) { await S._r('docs', 'put', v, k); if (Acc.all().find(a => a.id === d.id)?.token) await S._r('docs', 'put', v.u || 1, '_out/' + k); n++; } }
   S.idb.close();
   if (!Acc.all().some(a => a.id === d.id)) Acc.save([...Acc.all(), { id: d.id, name: String(d.name), dept: 'pour' }]);
   if (localStorage.account === d.id && Store.ready) { sessionStorage.msg = `أُضيف ${n} سجل من النسخة`; return location.reload(); }

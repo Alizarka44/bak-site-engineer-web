@@ -54,7 +54,7 @@ const Store = {
   list(c) { return [...this.data[c]].map(([id, v]) => ({ ...v, id })); },
   get(c, id) { const v = this.data[c].get(id); return v ? { ...JSON.parse(JSON.stringify(v)), id } : null; },
   put(c, id, obj) {
-    const v = JSON.parse(JSON.stringify(obj)); delete v.id; v.u = Date.now();
+    const v = JSON.parse(JSON.stringify(obj)); delete v.id; v.u = Math.max(Date.now(), (this.data[c].get(id)?.u || 0) + 1);
     this.data[c].set(id, v);
     if (this.mode === 'cloud') try { localStorage['pend:' + c + '/' + id] = JSON.stringify(v); } catch {}
     return this._write(c + '/' + id, v);
