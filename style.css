@@ -140,3 +140,5 @@ button:not([aria-pressed=true]):hover{filter:brightness(.97)}
 }
 input[type=time],input[type=date]{direction:ltr;text-align:start}
 .wh{opacity:.85}.qc .no{color:#C8102E;font-weight:700}
+
+.ver{font-size:14px;font-weight:700;white-space:nowrap;background:rgba(255,255,255,.16);border-radius:99px;padding:4px 10px}
