@@ -616,6 +616,18 @@ Submitted By (الاسم في الفورم) = Submitted By (name on the form)
 {} ({#}) = {} ({})
 حصر المواد = Material take-off
 الإنتاجية = Productivity
+نسبة الحديد: = Rebar ratio:
+كجم لكل م³ = kg per m³
+الخرسانة والحديد مع الهدر. الشدة والعزل والحفر مساحات وكميات صافية. = Concrete and rebar include waste. Formwork, waterproofing and excavation are net.
+من الجدول = From the table
+اكتب المقاسات والتسليح مرة واحدة، وتظهر كل كميات العنصر. = Enter the dimensions and rebar once and get every quantity of the element.
+جدول الحديد: الوزن والتراكب = Rebar table: weight and laps
+كجم لكل متر = kg per metre
+سيخ 12 م في الطن = 12 m bars per ton
+تماسك سم = Development cm
+تراكب سفلي وعمودي سم = Bottom & vertical lap cm
+تراكب علوي سم = Top lap cm
+أطوال التماسك والتراكب لخرسانة 35 ميجا، من ملف الحصر الذي أرسله مدير المشروع. إذا ذكر المخطط قيمة أخرى فالمخطط هو الأصل. = Development and lap lengths for 35 MPa concrete, from the project manager's take-off file. If the drawing gives another value, the drawing governs.
 قائمة الحصر = Take-off list
 قائمة الحصر ({#}) = Take-off list ({})
 اختر العمل واكتب المقاسات، وتظهر كميات المواد المطلوبة. = Choose the work and enter the dimensions. The material quantities appear.
@@ -673,7 +685,7 @@ Submitted By (الاسم في الفورم) = Submitted By (name on the form)
     for (const L of [WORKS, MEN, MACH]) for (const x of Object.values(L)) add(x[0], x[1]);
     for (const x of POS) add(x.ar, x.en);
     for (const x of Object.values(MATS)) { add(x[1], x[2]); for (const f of x[6]()) add(f[1], f[2]); }
-    for (const L of [MT, F_, S_]) for (const x of Object.values(L)) add(x[0], x[1]);
+    for (const L of [MT, F_, S_, G_, { elm: MW.elm }]) for (const x of Object.values(L)) add(x[0], x[1]);
   }
   function find(s) {
     if (!AR.test(s)) return s; if (D.has(s)) return D.get(s); if (names.has(s)) return names.get(s);
