@@ -204,7 +204,7 @@ class Land {
       size = sz; this.y += tight ? 122 : 126;
     }
     const nw = tight ? full * .7 : full, fy = this.y;
-    if (T.foot) { const fx = tight ? this.M + nw + 14 : this.M, w = (tight ? full - nw - 14 : full) / T.foot.length; room(90); T.foot.forEach((f, i) => { cell(fx + i * w, this.y, w, 40, f[0], '#F6E6E9', '#5E1224', 1); cell(fx + i * w, this.y + 40, w, 40, f[1].length > 1 && new Set(f[1]).size > 1 ? f[1].map((n, s) => `S${s + 1}: ${n}`).join('  ') : String(f[1][0]), '', '#111', 1); }); this.y = tight ? fy : this.y + 104; }
+    if (T.foot) { const fx = tight ? this.M + nw + 14 : this.M, w = (tight ? full - nw - 14 : full) / T.foot.length; room(50 + (T.fh || 40)); T.foot.forEach((f, i) => { cell(fx + i * w, this.y, w, 40, f[0], '#F6E6E9', '#5E1224', 1); cell(fx + i * w, this.y + 40, w, T.fh || 40, f[1].length > 1 && new Set(f[1]).size > 1 ? f[1].map((n, s) => `S${s + 1}: ${n}`).join('  ') : String(f[1][0]), '', '#111', 1); }); this.y = tight ? fy : this.y + 64 + (T.fh || 40); }
     if (T.legend) { let x = this.M; room(40); this.font(20); for (const [c, t] of T.legend) { const w = this.g.measureText(t).width + 60; if (x + w > this.W - this.M) { x = this.M; this.y += 36; } this.g.fillStyle = c; this.g.fillRect(x, this.y, 26, 20); this.font(20); this.put(t, x + 34, this.y + 11, '#111', 'left'); x += w; } this.y += 44; }
     let fsN = !tight ? 20 : R > 10 ? 16 : 17, step = !tight ? 30 : R > 10 ? 22 : 25;   // تصغر الملاحظات قليلاً لتبقى الخطة في صفحة واحدة
     if (tight) for (const fit = () => { this.font(fsN); return this.y + 20 + step * T.notes.reduce((a, n) => a + this.lines('• ' + note(n), nw).length, 0) <= this.H - 34; }; fsN > 12 && !fit(); fsN--, step = Math.round(fsN * 1.35));
