@@ -75,7 +75,7 @@ const who = x => x._by && x._o !== window.ME ? `<small class="wh">${esc(x._by)}<
 const dupNo = w => Store.list('wir').some(x => x.id !== w.id && snOf('wir', x) === snOf('wir', w) && (x.rev || 0) === (w.rev || 0));
 const pCard = p => `<button class="pc ${isDay(p) ? 'dy' : 'nt'}" data-a="go" data-v="pour-${p.id}">
   <span class="pi">${ic('p_' + p.type)}</span><span class="pb"><b>${esc(ptype(p)[1])}</b>${p.locAr || p.zone ? `<small>${esc(p.locAr || 'منطقة ' + p.zone)}</small>` : ''}${who(p)}</span><span class="pq"><b>${bigQ(p)}</b>م³</span>
-  <span class="pf"><i>${ic(isDay(p) ? 'sun' : 'moon')}${isDay(p) ? 'صباحي' : 'مسائي'} <bdi dir="ltr">${startOf(p)}</bdi></i>${p.grade ? `<i><bdi dir="ltr">${esc(p.grade)}</bdi></i>` : '<i class="no">النوع؟</i>'}${lens(p).length ? `<i>${ic('k_pump')}<bdi dir="ltr">${lens(p).join(' + ')} m</bdi></i>` : '<i class="no">المضخة؟</i>'}${pipesOf(p) ? `<i>${ic('k_mep')}مواسير</i>` : ''}</span></button>`;
+  <span class="pf"><i>${ic(isDay(p) ? 'sun' : 'moon')}${isDay(p) ? 'صباحي' : 'مسائي'} <bdi dir="ltr">${startOf(p)}</bdi></i>${p.grade ? `<i><bdi dir="ltr">${esc(p.grade)}</bdi></i>` : '<i class="no">النوع؟</i>'}${lens(p).length ? `<i>${ic('k_pump')}<bdi dir="ltr">${lens(p).join(' + ')} m</bdi></i>` : '<i class="no">المضخة؟</i>'}${pipesOf(p) ? `<i>${ic('k_mep')}مواسير</i>` : ''}${pgChip(p)}</span></button>`;
 
 Object.assign(VIEWS, {
   home() {
