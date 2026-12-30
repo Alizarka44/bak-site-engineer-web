@@ -56,7 +56,7 @@ function prFromMats(L = mShown()) {
   const T = mTotals(L), b = Object.fromEntries(T.filter(r => r[0] === 'b12').map(r => [r[2], r[1]]));
   return T.filter(r => !PRNO.has(r[0])).map(([k, q, sp]) => { const id = { k: k + '|' + (sp || ''), r: k === 'bar' && b[sp] || q }, bars = k === 'bar' && b[sp] ? Math.ceil(b[sp] - 1e-6) : 0, d = +String(sp || '').slice(1); if (k === 'bar') return bars ? { ...barLn(d, bars), ...id } : { ...id, ar: MT.bar[0], en: MT.bar[1], qty: t3(q / 1000), unit: 'طن' }; return { ...id, ar: MT[k][0] + (sp ? ' ' + sp : ''), en: MT[k][1] + (sp ? ' ' + sp : ''), qty: upq(k, q), unit: MT[k][2] }; });
 }
-const prMake = x => { const id = uid(), n = Math.max(0, ...prAll().map(a => num(String(a.num).replace(/\D/g, '')))) + 1; Store.put('acts', id, { kind: 'pr', no: nextNo('acts'), at: today(), num: 'PR-' + String(n).padStart(3, '0'), date: today(), need: '', proj: setup().projectEn || setup().project || '', loc: '', note: '', spare: '', lines: [], ...x }); return id; }, prNew = x => go('mat-pr-' + prMake(x));
+const prMake = x => { const id = uid(), n = Math.max(0, ...prAll().map(a => num(String(a.num).replace(/\D/g, '')))) + 1; Store.put('acts', id, { kind: 'pr', no: nextNo('acts'), at: today(), num: 'PR-' + String(n).padStart(3, '0'), date: today(), need: '', proj: poF().proj || setup().projectEn || setup().project || '', loc: '', note: '', spare: '', lines: [], ...x }); return id; }, prNew = x => go('mat-pr-' + prMake(x));
 const prGet = () => Store.get('acts', mPage.slice(3)), prCan = a => mMine(a) || Sync1(), prSet = f => { const a = prGet(); if (!a || !prCan(a)) return; const b = structuredClone(a); f(b); Store.put('acts', a.id || mPage.slice(3), b); };
 // قائمة الشراء: طلبي المفتوح (cart). تُجمع فيه مواد الحصر، ويُغلق بعد طباعته حتى لا يتغير طلب سُلّم
 const prCart = () => prAll().find(a => a.cart && mMine(a)); let cartSig = '';
@@ -64,7 +64,7 @@ function prJoin(L, N) {
   for (const n of N) {
     const i = L.findIndex(l => l.k === n.k && l.unit === n.unit), o = L[i], [k] = n.k.split('|'); if (!o) { L.push(n); continue; }
     if (o.r == null) { L[i] = { ...o, qty: String(+(num(o.qty) + num(n.qty)).toFixed(3)) }; continue; }   // كمية عدّلها المهندس بيده: نزيد عليها فقط
-    const r = o.r + n.r; L[i] = o.bars ? { ...barLn(n.d, Math.ceil(r - 1e-6)), k: n.k, r } : { ...o, r, qty: k === 'bar' ? t3(r / 1000) : upq(k, r) };
+    const r = o.r + n.r; L[i] = o.bars ? { ...o, ...barLn(n.d, Math.ceil(r - 1e-6)), k: n.k, r } : { ...o, r, qty: k === 'bar' ? t3(r / 1000) : upq(k, r) };
   }
   return L;
 }
@@ -79,43 +79,44 @@ const cartBtn = () => { const c = prCart(); return c ? btn('go', `افتح قا�
 const prDone = a => { if (a.cart && mMine(a)) { const b = structuredClone(a); delete b.cart; Store.put('acts', a.id, b); } };
 const prTons = a => a.lines.filter(l => l.d).reduce((s, l) => s + num(l.qty), 0), prTot = a => { const L = a.lines.filter(l => l.d), n = L.reduce((s, l) => s + (l.net || 0), 0), t = prTons(a); return L.length ? `<p class="prt">مجموع الحديد: <b>${t.toFixed(3)}</b> <span>طن</span></p>${n ? `<p class="note">الوزن الصافي ${n.toFixed(3)} طن، والفرق بواقي قص ${nf((L.reduce((s, l) => s + (l.net ? num(l.qty) : 0), 0) / n - 1) * 100)}%.</p>` : ''}` : ''; };
 /* ---- الشاشات ---- */
-const prBtn = () => { const n = prAll().filter(mMine).length; return btn('go', `طلب شراء${n ? ` (${n})` : ''}`, 'rep', 'l', 'mat-pr'); };
+const prBtn = () => { const n = prAll().filter(mMine).length; return btn('go', `أمر شراء${n ? ` (${n})` : ''}`, 'rep', 'l', 'mat-pr'); };
 function prHome() {
   const L = prAll(), m = mShown().length;
-  return `<p class="note">اختر ملف جدول الحديد، فيُحسب عدد الأسياخ المطلوب شراؤها لكل قطر، ثم اطبع الطلب.</p>${btn('prfile', 'من ملف جدول الحديد Excel', 'xls')}${m ? btn('prmat', `من قائمة الحصر (${m})`, 'mat', 'l') : ''}${btn('prnew', 'طلب فارغ', 'plus', 'l')}${cartBtn()}
-    ${L.length ? `<div class="hd"><h2>الطلبات</h2><span>${L.length}</span></div>${L.map(a => `<button class="it" data-a="go" data-v="mat-pr-${a.id}"><i class="noimg">${ic('rep')}</i><span><b class="keep">${esc(a.num)}${a.loc ? '، ' + esc(a.loc) : ''}</b><small><span>${dmy(a.date)}</span>${prTons(a) ? ` | <span>${prTons(a).toFixed(1)} طن حديد</span>` : ''}</small></span></button>`).join('')}` : ''}`;
+  return `<p class="note">اختر ملف جدول الحديد، فيُحسب عدد الأسياخ المطلوب شراؤها لكل قطر، ثم أرسل أمر الشراء صورة.</p>${btn('prfile', 'من ملف جدول الحديد Excel', 'xls')}${m ? btn('prmat', `من قائمة الحصر (${m})`, 'mat', 'l') : ''}${btn('prnew', 'طلب فارغ', 'plus', 'l')}${cartBtn()}
+    ${L.length ? `<div class="hd"><h2>الطلبات</h2><span>${L.length}</span></div>${L.map(a => `<button class="it" data-a="go" data-v="mat-pr-${a.id}"><i class="noimg">${ic('rep')}</i><span><b class="keep">${esc(a.num)}${a.loc ? '، ' + esc(a.loc) : ''}</b><small><span>${dmy(a.date)}</span>${prTons(a) ? ` | <span>${prTons(a).toFixed(1)} طن حديد</span>` : ''}</small></span></button>`).join('')}` : ''}${poSet()}`;
 }
 function prEdit(a) {
   const ro = prCan(a) ? '' : 'disabled', fi = (l, k, x = '') => `<label>${l}<input id="p-${k}" data-pr="${k}" value="${esc(a[k] ?? '')}" ${x} ${ro}></label>`;
   return `<section class="sec"><div class="two">${fi('رقم الطلب', 'num', 'dir="ltr"')}${fi('تاريخ الطلب', 'date', 'type="date"')}</div>${fi('مطلوب في الموقع بتاريخ', 'need', 'type="date"')}${fi('المشروع', 'proj')}${fi('مكان الاستعمال', 'loc', 'placeholder="مثال: لبشة منطقة C"')}${a.src ? fi('احتياطي أسياخ %', 'spare', 'inputmode="decimal" placeholder="0"') : ''}</section>
-    <section class="sec"><h2>المواد المطلوبة</h2><div id="prl">${prLines(a, ro)}</div>${ro ? '' : `<div class="two">${btn('pradd', 'أضف مادة', 'plus', 'l s')}${mMine(a) ? btn('prcart', 'أضف من حصر المواد', 'mat', 'l s') : ''}</div>`}<div id="prt">${prTot(a)}</div></section>
+    <section class="sec"><h2>المواد المطلوبة</h2><div id="prl">${prLines(a, ro)}</div>${ro ? '' : `<div class="two">${btn('pradd', 'أضف مادة', 'plus', 'l s')}${mMine(a) ? btn('prcart', 'أضف من حصر المواد', 'mat', 'l s') : ''}</div>`}<div id="prt">${prTot(a)}${poTot(a)}</div></section>
+    ${poBox(a, ro, fi)}
     ${a.warn?.length ? `<section class="sec"><h2>راجع في ملف الحديد</h2>${a.warn.map(w => `<p class="warn"><b class="keep">${esc(w[0])}، ${esc(w[1])}، Ø${w[2]}</b><br><span>العدد الكلي ${nf(w[3])}، والعناصر × الأسياخ ${nf(w[4])}. حُسب ${nf(w[5])}.</span></p>`).join('')}</section>` : ''}
     ${a.src ? `<section class="sec"><details><summary>خطة القص من أسياخ 12 م</summary>${prSteel(a.src, num(a.spare)).map(s => `<h3 class="mg">Ø${s.d}، ${nf(s.raw)} سيخ</h3><div class="bt"><table><tbody>${s.cut.map(([n, P]) => `<tr><td><b>${nf(n)}</b></td><td dir="ltr">${P.map(([l, c]) => `${c} × ${(l / 1000).toFixed(2)}`).join(' + ')} m</td></tr>`).join('')}</tbody></table></div>`).join('')}</details></section>` : ''}
     <section class="sec"><label>ملاحظات<textarea id="p-note" data-pr="note" ${ro}>${esc(a.note)}</textarea></label></section>
-    <div class="two">${btn('prpdf', 'طباعة PDF', 'print')}${btn('prxls', 'ملف Excel', 'xls', 'l')}</div>${ro ? '' : `<button class="x" data-a="prdel">${ic('del')}${armed === 'pr' ? 'اضغط للتأكيد' : 'حذف الطلب'}</button>`}`;
+    <div class="two">${btn('poimg', 'صورة أمر الشراء', 'send')}${btn('prxls', 'ملف Excel', 'xls', 'l')}</div>${ro ? '' : `<button class="x" data-a="prdel">${ic('del')}${armed === 'pr' ? 'اضغط للتأكيد' : 'حذف الطلب'}</button>`}`;
 }
 const PRU = ['طن', 'كجم', 'م³', 'م²', 'م.ط', 'عدد', 'كيس', 'لوح', 'قطعة', 'رول', 'لتر', 'سيخ'];
-const prLines = (a, ro) => a.lines.map((l, i) => `<div class="prr"><label>المادة<input data-pl="${i}.ar" value="${esc(Lang.en && l.d ? l.en : l.ar)}" ${ro}></label><div class="g2"><label>الكمية<input data-pl="${i}.qty" inputmode="decimal" value="${esc(l.qty)}" ${ro}></label><label>الوحدة<select data-pl="${i}.unit" ${ro}>${PRU.map(u => `<option value="${u}" ${u === l.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></label></div><div class="prx">${l.bars ? `<span>${nf(l.bars)} سيخ</span>` : '<span></span>'}${ro ? '' : `<button class="x" data-a="prrm" data-v="${i}">${ic('del')}حذف</button>`}</div></div>`).join('') || '<p class="note">لا توجد مواد بعد.</p>';
+const prLines = (a, ro) => a.lines.map((l, i) => `<div class="prr"><label>المادة<input data-pl="${i}.ar" value="${esc(Lang.en && l.d ? l.en : l.ar)}" ${ro}></label><div class="g2"><label>الكمية<input data-pl="${i}.qty" inputmode="decimal" value="${esc(l.qty)}" ${ro}></label><label>الوحدة<select data-pl="${i}.unit" ${ro}>${PRU.map(u => `<option value="${u}" ${u === l.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></label></div><div class="prx">${l.bars ? `<span>${nf(l.bars)} سيخ</span>` : '<span></span>'}${ro ? '' : `<button class="x" data-a="prrm" data-v="${i}">${ic('del')}حذف</button>`}</div>${poLine(l, i, ro)}</div>`).join('') || '<p class="note">لا توجد مواد بعد.</p>';
 const matV = VIEWS.mat; VIEWS.mat = () => { if (!mPage.startsWith('pr')) return matV(); const a = mPage !== 'pr' && prGet(); return a?.kind === 'pr' ? prEdit(a) : prHome(); };
 const route2 = route; route = function () { const h = location.hash.slice(1); if (!/^mat-pr(-|$)/.test(h)) return route2(); mPage = h.slice(4); UP.mat = mPage === 'pr' ? 'mat' : 'mat-pr'; hKind = ''; open1('mat', '', null); };
 document.body.insertAdjacentHTML('beforeend', '<input id="bbsf" type="file" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12" hidden>');
 $('#bbsf').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (/\.xls$/i.test(f.name)) return toast('احفظ الملف بصيغة xlsx ثم اختره'); toast('جارٍ قراءة الملف…');
-  try { const x = await readBBS(f); if (!x.rows.length) return toast('لم أجد جدول حديد في هذا الملف'); prNew({ ...(x.proj ? { proj: x.proj } : {}), loc: [x.pour, x.what].filter(Boolean).join(' – '), src: x.rows, warn: x.warn, lines: prSteel(x.rows).map(prLine) }); toast(x.skip.length ? `قُرئ ${x.rows.length} سطراً، ولم يُقرأ: ${x.skip.slice(0, 3).join('، ')}` : `قُرئ ${x.rows.length} سطراً من الملف`); }
+  try { const x = await readBBS(f); if (!x.rows.length) return toast('لم أجد جدول حديد في هذا الملف'); prNew({ ...(x.proj && !poF().proj ? { proj: x.proj } : {}), loc: [x.pour, x.what].filter(Boolean).join(' – '), src: x.rows, warn: x.warn, lines: prSteel(x.rows).map(prLine) }); toast(x.skip.length ? `قُرئ ${x.rows.length} سطراً، ولم يُقرأ: ${x.skip.slice(0, 3).join('، ')}` : `قُرئ ${x.rows.length} سطراً من الملف`); }
   catch (er) { toast(er?.message === 'lib' ? 'تعذر تحميل أداة Excel. تأكد من الاتصال.' : 'تعذر فتح الملف'); }
 });
 document.addEventListener('input', e => {
   const k = e.target.dataset?.pr, l = e.target.dataset?.pl, x = e.target.value; if (V !== 'mat' || !k && !l) return;
-  if (k === 'spare') { prSet(a => { a.spare = x; const S = prSteel(a.src, num(x)); a.lines = a.lines.map(o => { const s = o.d && !o.k && S.find(y => y.d === o.d); return s ? prLine(s) : o; }); }); const a = prGet(); $('#prl').innerHTML = prLines(a, ''); $('#prt').innerHTML = prTot(a); return; }
+  if (k === 'spare') { prSet(a => { a.spare = x; const S = prSteel(a.src, num(x)); a.lines = a.lines.map(o => { const s = o.d && !o.k && S.find(y => y.d === o.d); return s ? { ...o, ...prLine(s) } : o; }); }); const a = prGet(); $('#prl').innerHTML = prLines(a, ''); $('#prt').innerHTML = prTot(a) + poTot(a); return; }
   if (k) return prSet(a => { a[k] = x; }); const [i, f] = l.split('.');
-  prSet(a => { const o = a.lines[i]; o[f] = x; if (f === 'ar') o.en = x; if (f !== 'qty') delete o.k; delete o.r; if (f !== 'ar') delete o.bars; }); $('#prt').innerHTML = prTot(prGet());
+  prSet(a => { const o = a.lines[i]; o[f] = x; if (!['ar', 'qty', 'unit'].includes(f)) return; if (f === 'ar') o.en = x; if (f !== 'qty') delete o.k; delete o.r; if (f !== 'ar') delete o.bars; }); $('#prt').innerHTML = prTot(prGet()) + poTot(prGet());
 });
 /* ---- الملفات ---- */
 function prTabs(a) {
   const unit = u => ({ 'كيس': 'bags', 'لوح': 'sheets', 'قطعة': 'pcs', 'سيخ': 'bars', 'رول': 'rolls', 'لتر': 'L' })[u] || enU(u), steel = a.lines.some(l => l.bars), S = a.src ? prSteel(a.src, num(a.spare)) : [], d8 = x => x ? dmy(x) : '........', st = i => i % 2 ? '#F1F1F1' : '';
   const sub = `PR No.: ${a.num}   |   Date: ${d8(a.date)}   |   Required on site: ${d8(a.need)}`, ton = prTons(a), net = a.lines.reduce((s, l) => s + (l.net || 0), 0), showNet = net > 0;
   const cols = [['No.', 'م', 5], ['Description', 'الوصف', 44], ...(showNet ? [['Net weight (ton)', 'الوزن الصافي طن', 14]] : []), ...(steel ? [['12 m bars', 'أسياخ 12 م', 14]] : []), ['Order quantity', 'كمية الشراء', 16], ['Unit', 'الوحدة', 10]];
-  const T = [{ rowH: 48, title: 'PURCHASE REQUEST  |  طلب شراء', sub, sheet: 'Purchase Request', cols, rows: a.lines.map((l, i) => ({ fill: st(i), cells: [String(i + 1), l.en === l.ar ? l.ar : [l.en, l.ar.replace(/Ø\d+/, '\u2066$&\u2069')], ...(showNet ? [l.net ? l.net.toFixed(3) : '–'] : []), ...(steel ? [l.bars ? String(l.bars) : '–'] : []), { t: String(l.qty), bold: 1 }, [unit(l.unit), l.unit]] })),
+  const T = [{ rowH: 48, title: 'PURCHASE ORDER DETAILS  |  تفاصيل أمر الشراء', sub, sheet: 'Purchase Order', cols, rows: a.lines.map((l, i) => ({ fill: st(i), cells: [String(i + 1), l.en === l.ar ? l.ar : [l.en, l.ar.replace(/Ø\d+/, '\u2066$&\u2069')], ...(showNet ? [l.net ? l.net.toFixed(3) : '–'] : []), ...(steel ? [l.bars ? String(l.bars) : '–'] : []), { t: String(l.qty), bold: 1 }, [unit(l.unit), l.unit]] })),
     ...(ton ? { total: [`Total rebar (ton)  /  إجمالي الحديد طن`, ton.toFixed(3), cols.length - 2] } : {}),
     notes: [...(a.proj ? [[`Project: ${a.proj}`]] : []), ...(a.loc ? [[`For: ${a.loc}`]] : []), ...(showNet ? [['Order quantity is whole 12 m bars after cutting, so it is above the net weight.', 'كمية الشراء بالأسياخ الكاملة 12 م بعد القص، لذلك تزيد عن الوزن الصافي.']] : []), ...(num(a.spare) ? [[`Spare bars included: ${a.spare}%`, `احتياطي أسياخ: ${a.spare}%`]] : []), ...(a.note ? [[a.note]] : [])],
     foot: [['Requested by / طالب الشراء', ['']], ['Project Manager / مدير المشروع', ['']], ['Procurement / المشتريات', ['']]], fh: 90, sign: '' }];
@@ -133,6 +134,5 @@ Object.assign(ACT, {
   pradd() { prSet(a => a.lines.push({ ar: '', en: '', qty: '', unit: 'عدد' })); render(); },
   prrm(v) { prSet(a => a.lines.splice(+v, 1)); render(); },
   prdel() { if (armed !== 'pr') { armed = 'pr'; return render(); } armed = ''; Store.del('acts', mPage.slice(3)); go('mat-pr'); },
-  async prpdf() { const a = prGet(); if (!a?.lines.length) return toast('أضف مادة أولاً'); const L = await land(); prTabs(a).forEach((t, i) => L.draw(t, i ? 17 : 21)); await show(L, a.num + '-' + a.date); prDone(prGet()); },
   async prxls() { const a = prGet(); if (!a?.lines.length) return toast('أضف مادة أولاً'); await excel(prTabs(a), a.num + '-' + a.date); prDone(prGet()); }
 });

@@ -194,7 +194,7 @@ const barTable = () => `<section class="sec"><details><summary>جدول الحد
 function matList() {
   const L = mShown(), team = mRecs().some(a => !mMine(a)), H = team ? seg('matall', [['0', 'قائمتي'], ['1', 'كل الفريق']], matAll ? '1' : '0') : '';
   if (!L.length) return `${H}<div class="nx">${ic('mat')}<p>القائمة فارغة. اختر عملاً، اكتب المقاسات، ثم اضغط أضف لقائمة الحصر.</p></div>${btn('go', 'ابدأ الحصر', 'plus', '', 'mat')}`;
-  return `${H}<div class="two">${btn('matpdf', 'طباعة PDF', 'print')}${btn('matxls', 'ملف Excel', 'xls', 'l')}</div>${btn('prmat', 'طلب شراء من هذه القائمة', 'rep', 'l')}<section class="sec"><h2>مجموع المواد</h2>${mRows(mTotals(L))}</section>
+  return `${H}<div class="two">${btn('matpdf', 'طباعة PDF', 'print')}${btn('matxls', 'ملف Excel', 'xls', 'l')}</div>${btn('prmat', 'أمر شراء من هذه القائمة', 'rep', 'l')}<section class="sec"><h2>مجموع المواد</h2>${mRows(mTotals(L))}</section>
     <div class="hd"><h2>البنود</h2><span>${L.length}</span></div>${L.map(a => { const T = MATS[a.it]; return `<section class="sec ml1" style="--k:${MW[T[0]][2]}"><div class="ln">${kic(T[0])}<b>${T[1]}</b><span class="mq"><b>${nf(a.qty)}</b> <span>${T[3]}</span></span></div>${a.loc ? `<p class="note">${esc(a.loc)}</p>` : ''}${who(a)}${mMine(a) || Sync1() ? `${btn('matpr', 'أضف إلى قائمة الشراء', 'rep', 'l s', a.id)}<div class="two">${btn('matedit', 'تعديل', 'set', 'l s', a.id)}<button class="x" data-a="matdel" data-v="${a.id}">${ic('del')}${armed === 'mat' + a.id ? 'اضغط للتأكيد' : 'حذف'}</button></div>` : ''}</section>`; }).join('')}${btn('go', 'أضف بنداً آخر', 'plus', 'l', 'mat')}`;
 }
 const Sync1 = () => typeof Sync !== 'undefined' && !!Sync.acc?.boss;
